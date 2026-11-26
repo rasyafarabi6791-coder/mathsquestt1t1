@@ -1,0 +1,110 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Misi Nisbah</title><meta name="theme-color" content="#2f6fed"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f7ff;--c:#fff;--t:#1b2440;--m:#667;--p:#2f6fed;--ok:#1f9d55;--no:#d64545;--b:#dbe3f7}
+@media(prefers-color-scheme:dark){:root{--bg:#10162b;--c:#1a2340;--t:#eef1ff;--m:#9aa6c8;--b:#2c3760}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:17px system-ui,sans-serif}
+#app{max-width:520px;margin:auto;padding:16px 16px 40px;padding-top:max(16px,env(safe-area-inset-top))}
+header{text-align:center;margin:12px 0 20px}h1{margin:0;font-size:2rem;color:var(--p)}header p{margin:4px 0;color:var(--m)}
+button{font:inherit;color:inherit;cursor:pointer}
+.lv{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px;background:var(--c);border:2px solid var(--b);border-radius:16px;text-align:left}
+.lv span{font-size:1.8rem}.lv div{flex:1}.lv small{display:block;color:var(--m)}.lv em{font-style:normal;color:#f0a500;letter-spacing:2px}
+.foot{text-align:center;color:var(--m);font-size:.85rem}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.x{background:none;border:0;font-size:1.2rem}
+.bar{flex:1;height:10px;background:var(--b);border-radius:9px;overflow:hidden}.bar b{display:block;height:100%;background:var(--p);transition:width .3s}
+.card{background:var(--c);border:2px solid var(--b);border-radius:18px;padding:18px;text-align:center;margin-bottom:14px}
+.card small{color:var(--m)}.q{font-size:1.7rem;margin:12px 0 4px;line-height:1.6}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:var(--c);border:2px solid var(--b);border-radius:14px;padding:14px 6px;font-size:1.3rem;min-height:64px}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.no{background:var(--no);border-color:var(--no);color:#fff}
+.fb{margin-top:14px;padding:14px;border-radius:14px;border:2px solid}.fb.g{border-color:var(--ok)}.fb.r{border-color:var(--no)}.fb p{margin:8px 0;font-size:.95rem;line-height:1.7}
+.go{width:100%;padding:14px;background:var(--p);color:#fff;border:0;border-radius:14px;font-weight:600;margin-top:6px}
+.go.s{background:none;color:var(--p);border:2px solid var(--p)}
+.res{text-align:center}.res .st{font-size:2.6rem;color:#f0a500;letter-spacing:6px}.res h2{margin:6px 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.15;font-size:.85em}.fr i{font-style:normal;padding:0 4px}.fr i:first-child{border-bottom:2px solid currentColor}
+</style></head><body><div id="app"></div>
+<script>
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}};
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),sub=(a,b)=>add(a,F(-b.n,b.d)),mul=(a,b)=>F(a.n*b.n,a.d*b.d),div=(a,b)=>F(a.n*b.d,a.d*b.n);
+const val=a=>a.n/a.d,R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,pick=a=>a[R(0,a.length-1)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const MIN='−',fr=(n,d)=>`<span class="fr"><i>${n}</i><i>${d}</i></span>`;
+function show(v,m){const n=Math.abs(v.n);let s=v.d===1?''+n:m==='d'?''+parseFloat((n/v.d).toFixed(4)):fr(n,v.d);return(v.n<0?MIN:'')+s}
+const term=(v,m)=>v.n<0?`(${show(v,m)})`:show(v,m);
+const raw=(n,d)=>(n<0?MIN:'')+fr(Math.abs(n),d),rt=(n,d)=>n<0?`(${raw(n,d)})`:raw(n,d);
+const rf=()=>{let v;do v=F(R(-9,9),R(2,9));while(v.d===1);return v};
+const nz=(k)=>{let x;do x=R(-k,k);while(!x);return x};
+function distract(v,m){
+ const c=[F(-v.n,v.d)];
+ if(m==='d')[.1,-.1,.2,-.2,1,-1].forEach(x=>c.push(add(v,F(Math.round(x*10),10))));
+ else if(v.d===1)[1,-1,2,-2,10,-10].forEach(x=>c.push(F(v.n+x)));
+ else{c.push(F(v.n+1,v.d),F(v.n-1,v.d),F(v.n,v.d+1),F(v.n+v.d,v.d*2),F(v.n*2,v.d+2));if(v.n)c.push(F(v.d,v.n));if(v.d>2)c.push(F(v.n,v.d-1))}
+ for(let k=1;k<9;k++)c.push(add(v,F(k)),add(v,F(-k)));
+ const seen=new Set([show(v,m)]),out=[];
+ for(const x of c){const s=show(x,m);if(!seen.has(s)){seen.add(s);out.push(x)}}
+ return shuf(out.slice(0,6)).slice(0,3)}
+const mk=(q,v,m,e)=>({q,e,opts:shuf([{h:show(v,m),ok:1},...distract(v,m).map(x=>({h:show(x,m)}))])});
+const dec=v=>{const x=val(v),y=Math.round(x*100)/100;return(Math.abs(x-y)<1e-9?'= ':'≈ ')+(''+y).replace('-',MIN)};
+function qCompare(){
+ const mp=new Map();
+ while(mp.size<4){const t=R(0,2);let v,m;
+  if(t===0){v=F(R(-9,9));m='f'}else if(t===1){v=F(R(-39,39),10);m='d'}else{v=F(R(-8,8),pick([2,3,4,5,6,8]));m='f'}
+  mp.set(v.n+'/'+v.d,{v,m})}
+ const L=[...mp.values()],big=Math.random()<.5;
+ const best=L.reduce((a,b)=>(val(b.v)>val(a.v))===big?b:a);
+ return{q:`Manakah nombor yang paling ${big?'besar':'kecil'}?`,
+  opts:L.map(o=>({h:show(o.v,o.m),ok:o===best?1:0})),
+  e:`Tukarkan kepada perpuluhan: ${L.map(o=>show(o.v,o.m)+' '+dec(o.v)).join('; ')}. Nombor negatif: nilai yang lebih jauh dari sifar ialah lebih kecil.`}}
+function qBetween(){
+ const lo=R(-5,2),den=pick([2,4,5,10]),m=den<5?'f':'d',mid=R(lo*den+1,(lo+1)*den-1),bad=new Set();
+ while(bad.size<3)bad.add(Math.random()<.5?lo*den-R(1,den*2):(lo+1)*den+R(1,den*2));
+ const V=x=>F(x,den);
+ return{q:`Nombor manakah terletak antara ${show(F(lo))} dengan ${show(F(lo+1))}?`,
+  opts:shuf([{h:show(V(mid),m),ok:1},...[...bad].map(x=>({h:show(V(x),m)}))]),
+  e:`${show(F(lo))} &lt; ${show(V(mid),m)} &lt; ${show(F(lo+1))}. Lukis garis nombor untuk semak.`}}
+function qInt(){
+ const t=R(0,5);let a=nz(12),b=nz(12),c=nz(12),q,r,e;const T=x=>term(F(x)),S=x=>show(F(x));
+ if(t===0){r=a+b;q=`${S(a)} + ${T(b)}`;e='Tanda sama: tambah nilai, kekalkan tanda. Tanda berbeza: tolak, ikut tanda nombor yang nilainya lebih besar.'}
+ else if(t===1){r=a-b;q=`${S(a)} − ${T(b)}`;e=`Tolak ialah tambah songsangan: ${S(a)} + ${T(-b)}.`}
+ else if(t===2){r=a*b;q=`${S(a)} × ${T(b)}`;e='Tanda sama → positif. Tanda berbeza → negatif.'}
+ else if(t===3){r=nz(12);a=r*b;q=`${S(a)} ÷ ${T(b)}`;e='Tanda sama → positif. Tanda berbeza → negatif.'}
+ else if(t===4){r=a+b*c;q=`${S(a)} + ${T(b)} × ${T(c)}`;e=`Darab dahulu: ${T(b)} × ${T(c)} = ${S(b*c)}. Kemudian ${S(a)} + ${T(b*c)}.`}
+ else{r=(a+b)*c;q=`(${S(a)} + ${T(b)}) × ${T(c)}`;e=`Kurungan dahulu: ${S(a)} + ${T(b)} = ${S(a+b)}. Kemudian ${S(a+b)} × ${T(c)}.`}
+ return mk(q,F(r),'f',`${e} Jawapan = ${S(r)}.`)}
+function qFrac(){
+ const t=R(0,3),a=rf(),b=rf(),B=term(b);let r,e,q;
+ if(t<2){const op=t?'−':'+',L=a.d*b.d/gcd(a.d,b.d);r=t?sub(a,b):add(a,b);q=`${show(a)} ${op} ${B}`;
+  e=`Penyebut sepunya = ${L}: ${raw(a.n*L/a.d,L)} ${op} ${rt(b.n*L/b.d,L)}. ${t?'Tolak':'Tambah'} pengangka, kemudian ringkaskan.`}
+ else if(t===2){r=mul(a,b);q=`${show(a)} × ${B}`;e='Darab pengangka dengan pengangka, penyebut dengan penyebut, kemudian ringkaskan.'}
+ else{r=div(a,b);q=`${show(a)} ÷ ${B}`;e=`Tukar ÷ kepada × songsangan: ${show(a)} × ${term(F(b.d,b.n))}.`}
+ return mk(q,r,'f',`${e} Jawapan = ${show(r)}.`)}
+function qDec(){
+ const t=R(0,3);let a=F(nz(60),10),b=F(nz(60),10),r,q,e;const B=term(b,'d'),A=show(a,'d');
+ if(t===0){r=add(a,b);q=`${A} + ${B}`;e='Susun titik perpuluhan, kemudian guna peraturan tanda integer.'}
+ else if(t===1){r=sub(a,b);q=`${A} − ${B}`;e=`Tolak ialah tambah songsangan: ${A} + ${term(F(-b.n,b.d),'d')}.`}
+ else if(t===2){r=mul(a,b);q=`${A} × ${B}`;e='Darab seperti integer, kemudian letak titik perpuluhan (bilangan tempat perpuluhan dijumlahkan). Tentukan tanda.'}
+ else{b=F(nz(1)*R(2,25),10);const k=nz(9);a=mul(b,F(k));r=F(k);q=`${show(a,'d')} ÷ ${term(b,'d')}`;e=`Darab kedua-dua nombor dengan 10: ${show(mul(a,F(10)),'d')} ÷ ${term(mul(b,F(10)),'d')}.`}
+ return mk(q,r,'d',`${e} Jawapan = ${show(r,'d')}.`)}
+const GEN={1:[qCompare,qBetween],2:[qInt],3:[qFrac,qDec]};
+const gen=l=>pick(GEN[l===4?R(1,3):l])();
+const LV=[{id:1,n:'Tahap 1',t:'Banding & Susun Nombor',e:'📏'},{id:2,n:'Tahap 2',t:'Operasi Integer',e:'➕'},{id:3,n:'Tahap 3',t:'Pecahan & Perpuluhan',e:'🧮'},{id:4,n:'Cabaran',t:'Campuran Semua Tahap',e:'🏆'}];
+const app=typeof document!=='undefined'?document.getElementById('app'):null;
+let S,B={};try{B=JSON.parse(localStorage.getItem('misi-nisbah'))||{}}catch(e){}
+function menu(){app.innerHTML=`<header><h1>Misi Nisbah</h1><p>Tingkatan 1 · Nombor Nisbah</p></header>`+LV.map(l=>{const s=B[l.id]||0;return`<button class=lv onclick=start(${l.id})><span>${l.e}</span><div><b>${l.n}</b><small>${l.t}</small></div><em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></button>`}).join('')+`<p class=foot>10 soalan setiap pusingan. Jawapan betul berturut-turut dapat markah bonus.</p>`}
+function start(l){S={l,i:0,score:0,ok:0,streak:0};play()}
+function play(){
+ const q=S.q=gen(S.l);
+ app.innerHTML=`<div class=top><button class=x onclick=menu()>✕</button><div class=bar><b style="width:${S.i*10}%"></b></div><span>⭐ ${S.score}</span></div><div class=card><small>Soalan ${S.i+1}/10${S.streak>1?' · 🔥 '+S.streak:''}</small><div class=q>${q.q}</div></div><div class=opts>${q.opts.map((o,i)=>`<button onclick=ans(${i})>${o.h}</button>`).join('')}</div><div id=fb></div>`}
+function ans(i){
+ const q=S.q,ok=q.opts[i].ok;
+ document.querySelectorAll('.opts button').forEach((b,j)=>{b.disabled=true;if(q.opts[j].ok)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+ if(ok){S.ok++;S.streak++;S.score+=10+Math.min(S.streak-1,5)*2}else S.streak=0;
+ S.i++;
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?'g':'r'}"><b>${ok?'Betul! 🎉':'Belum tepat'}</b><p>${q.e}</p><button class=go onclick=${S.i<10?'play()':'end()'}>${S.i<10?'Seterusnya':'Lihat Keputusan'}</button></div>`;
+ document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function end(){
+ const s=S.ok>=9?3:S.ok>=7?2:S.ok>=5?1:0;
+ if(s>(B[S.l]||0)){B[S.l]=s;try{localStorage.setItem('misi-nisbah',JSON.stringify(B))}catch(e){}}
+ app.innerHTML=`<div class=res><header><h1>Tamat!</h1></header><div class=st>${'★'.repeat(s)}${'☆'.repeat(3-s)}</div><h2>${S.ok}/10 betul</h2><p>Markah: ${S.score}</p><p class=foot>${s===3?'Cemerlang!':s>=1?'Cuba lagi untuk dapat lebih bintang.':'Cuba semula, semak penjelasan setiap soalan.'}</p><button class=go onclick=start(${S.l})>Main Lagi</button><button class="go s" onclick=menu()>Menu</button></div>`}
+if(typeof navigator!=='undefined'&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(app)menu();
+</script></body></html>
